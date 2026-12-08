@@ -108,6 +108,7 @@ resource "aws_db_instance" "postgres" {
   storage_type                    = var.environment == "prod" ? "gp2" : "gp3"
   engine                          = "postgres"
   engine_version                  = var.environment == "prod" ? "14.22" : "16.15"
+  allow_major_version_upgrade     = true
   instance_class                  = var.environment == "prod" ? "db.m5.4xlarge" : "db.m5.4xlarge"
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
   username                        = random_string.username.result
