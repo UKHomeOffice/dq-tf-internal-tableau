@@ -101,14 +101,38 @@ resource "aws_iam_role_policy_attachment" "dq_tf_infra_write_to_cw_rds" {
   policy_arn = "arn:aws:iam::${var.account_id[var.environment]}:policy/dq-tf-infra-write-to-cw"
 }
 
+resource "aws_db_parameter_group" "postgres16" {
+  name        = "postgres16-${local.naming_suffix}"
+  family      = "postgres16"
+  description = "PostgreSQL 16 parameter group with logical replication enabled"
+ 
+  parameter {
+    name         = "rds.logical_replication"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+}
+
+resource "aws_db_parameter_group" "postgres14" {
+  name        = "postgres14-${local.naming_suffix}"
+  family      = "postgres14"
+  description = "PostgreSQL 14 parameter group with logical replication enabled"
+ 
+  parameter {
+    name         = "rds.logical_replication"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+}
+
 resource "aws_db_instance" "postgres" {
   identifier                      = "postgres-${local.naming_suffix}"
   auto_minor_version_upgrade      = "false"
+  allow_major_version_upgrade     = true
   allocated_storage               = var.environment == "prod" ? "5000" : "5000"
   storage_type                    = var.environment == "prod" ? "gp2" : "gp3"
   engine                          = "postgres"
   engine_version                  = var.environment == "prod" ? "14.22" : "16.15"
-  allow_major_version_upgrade     = true
   instance_class                  = var.environment == "prod" ? "db.m5.4xlarge" : "db.m5.4xlarge"
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
   username                        = random_string.username.result
@@ -127,7 +151,7 @@ resource "aws_db_instance" "postgres" {
 
   performance_insights_enabled          = true
   performance_insights_retention_period = "7"
-  parameter_group_name                  = var.environment == "prod" ? "postgres14-mem" : "postgres14-mem"
+  parameter_group_name                  = var.environment == "prod" ? aws_db_parameter_group.postgres14.name : aws_db_parameter_group.postgres16.name
 
   monitoring_interval = "60"
   monitoring_role_arn = var.rds_enhanced_monitoring_role
