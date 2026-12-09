@@ -105,7 +105,7 @@ resource "aws_db_parameter_group" "postgres16" {
   name        = "postgres16-${local.naming_suffix}"
   family      = "postgres16"
   description = "PostgreSQL 16 parameter group with logical replication enabled"
- 
+
   parameter {
     name         = "rds.logical_replication"
     value        = "1"
@@ -117,7 +117,7 @@ resource "aws_db_parameter_group" "postgres14" {
   name        = "postgres14-${local.naming_suffix}"
   family      = "postgres14"
   description = "PostgreSQL 14 parameter group with logical replication enabled"
- 
+
   parameter {
     name         = "rds.logical_replication"
     value        = "1"
