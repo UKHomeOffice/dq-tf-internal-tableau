@@ -132,7 +132,7 @@ resource "aws_db_instance" "postgres" {
   allocated_storage               = var.environment == "prod" ? "5000" : "5000"
   storage_type                    = var.environment == "prod" ? "gp2" : "gp3"
   engine                          = "postgres"
-  engine_version                  = var.environment == "prod" ? "14.22" : "16.15"
+  engine_version                  = var.environment == "prod" ? "14.22" : "14.22"
   instance_class                  = var.environment == "prod" ? "db.m5.4xlarge" : "db.m5.4xlarge"
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
   username                        = random_string.username.result
@@ -170,18 +170,18 @@ resource "aws_db_instance" "postgres" {
   # ─────────────────────────────────────────────────────────────
   # ZERO-DOWNTIME BLUE/GREEN DEPLOYMENT (AWS RECOMMENDED)
   # ─────────────────────────────────────────────────────────────
-  blue_green_update {
-    enabled = true
-  }
+  #blue_green_update {
+  #  enabled = true
+  #}
 
   # ─────────────────────────────────────────────────────────────
   # TIMEOUTS - VERY IMPORTANT FOR BLUE/GREEN UPGRADES
   # ─────────────────────────────────────────────────────────────
-  timeouts {
-    create = "4h"
-    update = "4h" # Critical - Blue/Green engine upgrades take time
-    delete = "4h"
-  }
+  #timeouts {
+  #  create = "4h"
+  #  update = "4h" # Critical - Blue/Green engine upgrades take time
+  #  delete = "4h"
+  #}
 
   tags = {
     Name = "rds-postgres-${local.naming_suffix}"
@@ -320,7 +320,7 @@ resource "aws_db_instance" "internal_reporting_snapshot_stg" {
   ca_cert_identifier                  = var.environment == "prod" ? "rds-ca-rsa2048-g1" : "rds-ca-rsa2048-g1"
   monitoring_interval                 = "60"
   monitoring_role_arn                 = var.rds_enhanced_monitoring_role
-  engine_version                      = var.environment == "prod" ? "16.15" : "16.15"
+  engine_version                      = var.environment == "prod" ? "14.22" : "14.22"
   apply_immediately                   = var.environment == "prod" ? "false" : "false"
 
   performance_insights_enabled          = true
@@ -330,18 +330,18 @@ resource "aws_db_instance" "internal_reporting_snapshot_stg" {
   # ─────────────────────────────────────────────────────────────
   # ZERO-DOWNTIME BLUE/GREEN DEPLOYMENT (AWS RECOMMENDED)
   # ─────────────────────────────────────────────────────────────
-  blue_green_update {
-    enabled = true
-  }
+  #blue_green_update {
+  #  enabled = true
+  #}
 
   # ─────────────────────────────────────────────────────────────
   # TIMEOUTS - VERY IMPORTANT FOR BLUE/GREEN UPGRADES
   # ─────────────────────────────────────────────────────────────
-  timeouts {
-    create = "4h"
-    update = "4h" # Critical - Blue/Green engine upgrades take time
-    delete = "4h"
-  }
+  #timeouts {
+  #  create = "4h"
+  #  update = "4h" # Critical - Blue/Green engine upgrades take time
+  #  delete = "4h"
+  #}
 
   lifecycle {
     ignore_changes = [
