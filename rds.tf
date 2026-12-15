@@ -151,7 +151,7 @@ resource "aws_db_instance" "postgres" {
 
   performance_insights_enabled          = true
   performance_insights_retention_period = "7"
-  parameter_group_name                  = var.environment == "prod" ? aws_db_parameter_group.postgres14.name : aws_db_parameter_group.postgres16.name
+  parameter_group_name                  = var.environment == "prod" ? aws_db_parameter_group.postgres14.name : aws_db_parameter_group.postgres14.name
 
   monitoring_interval = "60"
   monitoring_role_arn = var.rds_enhanced_monitoring_role
@@ -325,7 +325,7 @@ resource "aws_db_instance" "internal_reporting_snapshot_stg" {
 
   performance_insights_enabled          = true
   performance_insights_retention_period = "7"
-  parameter_group_name                  = var.environment == "prod" ? aws_db_parameter_group.postgres16.name : aws_db_parameter_group.postgres16.name
+  parameter_group_name                  = var.environment == "prod" ? aws_db_parameter_group.postgres14.name : aws_db_parameter_group.postgres14.name
 
   # ─────────────────────────────────────────────────────────────
   # ZERO-DOWNTIME BLUE/GREEN DEPLOYMENT (AWS RECOMMENDED)
