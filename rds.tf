@@ -101,9 +101,34 @@ resource "aws_iam_role_policy_attachment" "dq_tf_infra_write_to_cw_rds" {
   policy_arn = "arn:aws:iam::${var.account_id[var.environment]}:policy/dq-tf-infra-write-to-cw"
 }
 
+resource "aws_db_parameter_group" "postgres16" {
+  name        = "postgres16-${local.naming_suffix}"
+  family      = "postgres16"
+  description = "PostgreSQL 16 parameter group with logical replication enabled"
+
+  parameter {
+    name         = "rds.logical_replication"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+}
+
+resource "aws_db_parameter_group" "postgres14" {
+  name        = "postgres14-${local.naming_suffix}"
+  family      = "postgres14"
+  description = "PostgreSQL 14 parameter group with logical replication enabled"
+
+  parameter {
+    name         = "rds.logical_replication"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+}
+
 resource "aws_db_instance" "postgres" {
   identifier                      = "postgres-${local.naming_suffix}"
   auto_minor_version_upgrade      = "false"
+  allow_major_version_upgrade     = true
   allocated_storage               = var.environment == "prod" ? "5000" : "5000"
   storage_type                    = var.environment == "prod" ? "gp2" : "gp3"
   engine                          = "postgres"
@@ -126,7 +151,7 @@ resource "aws_db_instance" "postgres" {
 
   performance_insights_enabled          = true
   performance_insights_retention_period = "7"
-  parameter_group_name                  = var.environment == "prod" ? "postgres14-mem" : "postgres14-mem"
+  parameter_group_name                  = var.environment == "prod" ? aws_db_parameter_group.postgres14.name : aws_db_parameter_group.postgres16.name
 
   monitoring_interval = "60"
   monitoring_role_arn = var.rds_enhanced_monitoring_role
@@ -271,6 +296,7 @@ resource "aws_db_instance" "internal_reporting_snapshot_stg" {
   count                               = local.internal_reporting_stg_count
   snapshot_identifier                 = var.environment == "prod" ? "rds:postgres-internal-tableau-apps-prod-dq-2026-11-26-00-05" : "rds:postgres-internal-tableau-apps-notprod-dq-2022-05-05-07-08"
   auto_minor_version_upgrade          = "false"
+  allow_major_version_upgrade         = true
   backup_retention_period             = "14"
   copy_tags_to_snapshot               = "false"
   db_subnet_group_name                = aws_db_subnet_group.rds.id
@@ -299,7 +325,7 @@ resource "aws_db_instance" "internal_reporting_snapshot_stg" {
 
   performance_insights_enabled          = true
   performance_insights_retention_period = "7"
-  parameter_group_name                  = var.environment == "prod" ? "postgres14-mem" : "postgres14-mem"
+  parameter_group_name                  = var.environment == "prod" ? aws_db_parameter_group.postgres16.name : aws_db_parameter_group.postgres16.name
 
   # ─────────────────────────────────────────────────────────────
   # ZERO-DOWNTIME BLUE/GREEN DEPLOYMENT (AWS RECOMMENDED)
@@ -319,7 +345,7 @@ resource "aws_db_instance" "internal_reporting_snapshot_stg" {
 
   lifecycle {
     ignore_changes = [
-      engine_version,
+      #engine_version,
       storage_type,
     ]
   }
